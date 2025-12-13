@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Books Catalogue</title>
+</head>
+<body>
+
+  <h1>Available books on the library</h1>
+
+  <button id="loadBooks">Get all books</button>
+
+  <h2>Book List</h2>
+  <ul id="bookList"></ul>
+
+  <h2>Book Details</h2>
+  <div id="bookDetails">
+    <p>Select a book to see details</p>
+  </div>
+
+  <script>
+    const bookList = document.getElementById("bookList");
+    const bookDetails = document.getElementById("bookDetails");
+
+    document.getElementById("loadBooks").addEventListener("click", async () => {
+      const response = await fetch("/api/books");
+      const books = await response.json();
+
+      bookList.innerHTML = "";
+      bookDetails.innerHTML = "<p>Select a book to see details</p>";
+
+      books.forEach(book => {
+        const price = book.priceAUD?.$numberDecimal || "";
+
+        const li = document.createElement("li");
+        li.textContent = `${book.title} ${price} AUD`;
+
+        li.addEventListener("click", async () => {
+          const res = await fetch(`/api/books/${book.id}`);
+          const fullBook = await res.json();
+
+          const fullPrice = fullBook.priceAUD?.$numberDecimal || "";
+
+          bookDetails.innerHTML = `
+            <p><strong>Title:</strong> ${fullBook.title}</p>
+            <p><strong>Author:</strong> ${fullBook.author}</p>
+            <p><strong>Year:</strong> ${fullBook.year}</p>
+            <p><strong>Genre:</strong> ${fullBook.genre}</p>
+            <p><strong>Summary:</strong> ${fullBook.summary}</p>
+            <p><strong>Price (AUD):</strong> ${fullPrice}</p>
+          `;
+        });
+
+        bookList.appendChild(li);
+      });
+    });
+  </script>
+
+</body>
+</html>
